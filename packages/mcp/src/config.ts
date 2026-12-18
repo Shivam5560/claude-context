@@ -22,6 +22,10 @@ export interface ContextMcpConfig {
     // Vector database configuration
     milvusAddress?: string; // Optional, can be auto-resolved from token
     milvusToken?: string;
+    vectorDb?: 'milvus' | 'qdrant';
+    qdrantUrl?: string;
+    qdrantApiKey?: string;
+    qdrantBm25AvgLen?: number;
     collectionNameOverride?: string;
 }
 
@@ -184,6 +188,10 @@ export function createMcpConfig(): ContextMcpConfig {
         // Vector database configuration - address can be auto-resolved from token
         milvusAddress: envManager.get('MILVUS_ADDRESS'), // Optional, can be resolved from token
         milvusToken: envManager.get('MILVUS_TOKEN'),
+        vectorDb: envManager.get('VECTOR_DB')?.toLowerCase() === 'qdrant' ? 'qdrant' : 'milvus',
+        qdrantUrl: envManager.get('QDRANT_URL'),
+        qdrantApiKey: envManager.get('QDRANT_API_KEY'),
+        qdrantBm25AvgLen: getPositiveIntegerFromEnv('QDRANT_BM25_AVG_LEN'),
         collectionNameOverride: envManager.get('CODE_CHUNKS_COLLECTION_NAME_OVERRIDE')
     };
 
@@ -267,6 +275,10 @@ Environment Variables:
   Vector Database Configuration:
   MILVUS_ADDRESS          Milvus address (optional, can be auto-resolved from token)
   MILVUS_TOKEN            Milvus token (optional, used for authentication and address resolution)
+  VECTOR_DB               Vector database: milvus (default) or qdrant
+  QDRANT_URL              Qdrant URL when VECTOR_DB=qdrant (default: http://localhost:6333)
+  QDRANT_API_KEY          Qdrant API key (optional)
+  QDRANT_BM25_AVG_LEN     Average chunk length in tokens for Qdrant BM25 (default: 256)
   CODE_CHUNKS_COLLECTION_NAME_OVERRIDE
                           Optional readable prefix for collection names.
                           Uses code_chunks_<override>_<pathHash> (or hybrid_...)
